@@ -142,6 +142,20 @@ http.createServer(async (req, res) => {
     return;
   }
 
+  // ========== ROTA /check/:id — verifica status do pagamento ==========
+  if (req.url.startsWith('/check/') && req.method === 'GET') {
+    const paymentId = req.url.split('/check/')[1];
+    try {
+      const payment = await getPayment(paymentId);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ status: payment.status, id: paymentId }));
+    } catch(e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: e.message }));
+    }
+    return;
+  }
+
   // ========== HEALTH CHECK ==========
   if (req.url === '/' || req.url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
